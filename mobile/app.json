@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "JobRadar",
+    "slug": "jobradar",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.jobradar.mobile"
+    },
+    "android": {
+      "package": "com.jobradar.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff"
+      }
+    },
+    "plugins": [
+      "expo-asset"
+    ]
+  }
+}
