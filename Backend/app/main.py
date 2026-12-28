@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .core.api_auth import ApiKeyMiddleware
 from .core.config import settings
 from .core.logging import configure_logging
 from .db.session import Base, engine
@@ -29,6 +30,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
+app.add_middleware(ApiKeyMiddleware)
 
 app.add_middleware(
     CORSMiddleware,

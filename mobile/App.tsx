@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 // @ts-ignore: react-native types are provided by the React Native/Expo installation.
 import { ActivityIndicator, Alert, Linking, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { getJobs, getStats, triggerScan } from "./src/api/client";
+import { getJobs, getStats, triggerScan, setApiKey } from "./src/api/client";
 import type { Job, JobStats } from "./src/types/job";
 
 export default function App() {
+  const [keyInput, setKeyInput] = useState("");
   const [jobs, setJobs] = useState<Job[]>([]);
   const [stats, setStats] = useState<JobStats | null>(null);
   const [selected, setSelected] = useState<Job | null>(null);
@@ -151,6 +152,21 @@ export default function App() {
             ))}
           </View>
 
+          <TextInput
+            style={styles.input}
+            placeholder="API key"
+            secureTextEntry
+            autoCapitalize="none"
+            value={keyInput}
+            onChangeText={setKeyInput}
+          />
+          <Pressable style={styles.button} onPress={() => {
+            setApiKey(keyInput);
+            setKeyInput("");
+            void loadJobs();
+          }}>
+            <Text style={styles.buttonText}>Connect</Text>
+          </Pressable>
           <TextInput
             style={styles.input}
             placeholder="Search title or company"

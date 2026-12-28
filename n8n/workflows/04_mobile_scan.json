@@ -27,7 +27,9 @@
         "url": "http://backend:8000/api/v1/jobs?page=1&page_size=100",
         "options": {
           "timeout": 15000
-        }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "a1022222-2222-4222-8222-222222222222",
       "name": "Load Recent Jobs",
@@ -36,7 +38,12 @@
       "position": [
         220,
         0
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "JobRadar API Key"
+        }
+      }
     },
     {
       "parameters": {
@@ -96,7 +103,9 @@
         "jsonBody": "={{ ({ score: $json.score, reason: $json.reason }) }}",
         "options": {
           "timeout": 15000
-        }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "a1066666-6666-4666-8666-666666666666",
       "name": "Save Score",
@@ -105,7 +114,12 @@
       "position": [
         1100,
         0
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "JobRadar API Key"
+        }
+      }
     }
   ],
   "connections": {

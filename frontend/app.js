@@ -7,16 +7,25 @@ const scanButton = document.querySelector("#scan-button");
 const statusMessage = document.querySelector("#status-message");
 
 let allJobs = [];
+let apiKey = "";
+
+document.querySelector("#connect-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const input = document.querySelector("#api-key");
+  apiKey = input.value.trim();
+  input.value = "";
+  await Promise.all([loadJobs(), loadStats()]);
+});
 
 async function apiRequest(path, options = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json", ...options.headers },
+    headers: { "Content-Type": "application/json", ...(apiKey ? { "X-API-Key": apiKey } : {}), ...options.headers },
     ...options,
   });
 
   if (!response.ok) {
     const detail = await response.text();
-    throw new Error(detail || `Request failed (${response.status})`);
+    throw new Error(response.status === 401 ? "Enter a valid API key and connect." : detail || `Request failed (${response.status})`);
   }
 
   return response.status === 204 ? null : response.json();

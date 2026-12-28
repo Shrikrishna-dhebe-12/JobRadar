@@ -1,5 +1,11 @@
 import type { JobList, JobStats } from "../types/job";
 
+let apiKey = "";
+
+export function setApiKey(value: string) {
+  apiKey = value.trim();
+}
+
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, "");
 
 async function request<T>(
@@ -10,7 +16,10 @@ async function request<T>(
     throw new Error("Set EXPO_PUBLIC_API_URL in mobile/.env");
   }
 
-  const response = await fetch(`${BASE_URL}${path}`, options);
+  const response = await fetch(`${BASE_URL}${path}`, {
+    ...options,
+    headers: { ...options.headers, ...(apiKey ? { "X-API-Key": apiKey } : {}) },
+  });
 
   if (!response.ok) {
     throw new Error(`API request failed (${response.status})`);

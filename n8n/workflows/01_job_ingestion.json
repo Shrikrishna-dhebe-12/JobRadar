@@ -62,7 +62,9 @@
         "jsonBody": "={{ $json }}",
         "options": {
           "timeout": 15000
-        }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "id": "f1044444-4444-4444-8444-444444444444",
       "name": "Save to JobRadar",
@@ -71,7 +73,12 @@
       "position": [
         720,
         0
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "JobRadar API Key"
+        }
+      }
     }
   ],
   "connections": {

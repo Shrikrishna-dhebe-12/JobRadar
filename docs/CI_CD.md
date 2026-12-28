@@ -38,3 +38,16 @@ app-store builds.
 The API currently has no user authentication. Add authentication and restrict
 write and scan endpoints before exposing them publicly. Run database migrations
 as part of a production release when the schema changes.
+
+## API authentication
+
+Set REQUIRE_API_KEY=true and JOBRADAR_API_KEY to a random secret of at least
+32 characters on the backend. Health remains public. Other /api/v1 endpoints
+require the X-API-Key header. Without the flag or a key, local development
+remains open. Never put the key in frontend build variables or EXPO_PUBLIC values.
+
+Enter the key in the web or mobile Connect form. It is held in memory until
+the page or app closes. For n8n, create an HTTP Header Auth credential named
+JobRadar API Key with header X-API-Key and select it on each JobRadar HTTP
+Request node after importing the workflows. Configure the n8n backend URLs
+for the deployed API and ensure the services can reach each other.
