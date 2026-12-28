@@ -1,0 +1,50 @@
+name: JobRadar CD
+
+on:
+  workflow_run:
+    workflows: ["JobRadar CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jobradar-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check current main commit
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [ "$current" = "$TESTED_SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "A newer commit is waiting for CI."
+          fi
+      - name: Trigger production deployments
+        if: steps.head.outputs.deploy == 'true'
+        env:
+          RENDER_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          VERCEL_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ -z "$RENDER_HOOK" ] || [ -z "$VERCEL_HOOK" ]; then
+            echo "::error::Configure both deployment hook secrets."
+            exit 1
+          fi
+          curl --fail --silent --show-error --get --data-urlencode "ref=$TESTED_SHA" "$RENDER_HOOK" --output /dev/null
+          curl --fail --silent --show-error --request POST "$VERCEL_HOOK" --output /dev/null
+          echo "Deployment requests accepted. Check provider dashboards for build results."

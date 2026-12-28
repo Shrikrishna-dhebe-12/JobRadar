@@ -1,0 +1,92 @@
+name: JobRadar CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: jobradar
+          POSTGRES_USER: jobradar
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U jobradar -d jobradar"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://jobradar:ci_password@localhost:5432/jobradar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: Backend/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r Backend/requirements.txt ruff
+      - name: Lint Python
+        working-directory: Backend
+        run: ruff check app tests --select E9,F63,F7,F82
+      - name: Run backend tests
+        working-directory: Backend
+        run: python -m pytest -q
+      - name: Build backend image
+        run: docker build -t jobradar-backend:ci ./Backend
+
+  clients:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Check web JavaScript syntax
+        run: node --check frontend/app.js
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci
+      - name: Typecheck mobile
+        working-directory: mobile
+        run: npm run typecheck
+
+  workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate n8n exports
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("n8n/workflows")
+          required = ["01_job_ingestion.json", "04_mobile_scan.json"]
+          for name in required:
+              path = root / name
+              data = json.loads(path.read_text(encoding="utf-8-sig"))
+              if not isinstance(data.get("nodes"), list) or not data.get("connections"):
+                  raise SystemExit(f"Invalid workflow: {name}")
+          for path in root.glob("*.json"):
+              if path.name in required:
+                  continue
+              if not path.stat().st_size:
+                  print(f"::warning::Empty workflow placeholder: {path}")
+                  continue
+              json.loads(path.read_text(encoding="utf-8-sig"))
+          PY

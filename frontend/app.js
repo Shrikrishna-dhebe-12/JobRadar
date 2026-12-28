@@ -1,5 +1,5 @@
 
-const API_BASE_URL = "http://127.0.0.1:8000/api/v1";
+const API_BASE_URL = window.JOBRADAR_API_BASE_URL || "http://127.0.0.1:8000/api/v1";
 
 const jobsList = document.querySelector("#jobs-list");
 const searchInput = document.querySelector("#search-input");
@@ -95,7 +95,7 @@ async function loadJobs() {
 
 async function loadStats() {
   try {
-    const stats = await apiRequest("/stats");
+    const stats = await apiRequest("/jobs/stats");
     document.querySelector("#total-jobs").textContent =
       stats.total_jobs ?? stats.total ?? "—";
     document.querySelector("#strong-matches").textContent =
