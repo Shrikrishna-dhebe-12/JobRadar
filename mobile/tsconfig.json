@@ -2,12 +2,9 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
-<<<<<<< HEAD
+    "ignoreDeprecations": "6.0",
     "types": [
       "node"
     ]
-=======
-    "types": ["node"]
->>>>>>> 627fa8ab (deployment add to JobRadar)
   }
 }
